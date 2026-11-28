@@ -231,3 +231,14 @@ __pycache__/
 data/raw/*.csv
 data/raw/*.xlsx
 data/raw/*.xls
+
+cat << 'EOF' > .gitignore
+.venv/
+.vscode/
+.env
+__pycache__/
+*.pyc
+data/raw/*
+!data/raw/.gitkeep
+EOF
+touch data/raw/.gitkeep
