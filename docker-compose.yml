@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: Big_banking_db
+    environment:
+      POSTGRES_USER: analyst
+      POSTGRES_PASSWORD: localpassword
+      POSTGRES_DB: banking_analytics
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+volumes:
+  pgdata:

@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+#-------------------myshi
+.venv/
+.env
+__pycache__/
+*.pyc
+data/raw/*.csv
+data/raw/*.xlsx
+data/raw/*.xls
