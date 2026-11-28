@@ -1,7 +1,11 @@
--- 1. Customer-level behavioral & risk feature engineering view
-CREATE OR REPLACE VIEW vw_customer_features AS
+-- Drop existing views cleanly so column names and order can be updated
+DROP VIEW IF EXISTS vw_segment_churn_summary CASCADE;
+DROP VIEW IF EXISTS vw_customer_features CASCADE;
+
+-- 1. Customer-level behavioral & risk feature engineering view (PII-free)
+CREATE VIEW vw_customer_features AS
 SELECT
-    customer_id,
+    customerid AS customer_id,
     geography,
     gender,
     age,
@@ -17,11 +21,11 @@ SELECT
         WHEN tenure BETWEEN 3 AND 6 THEN 'Established (3-6 yrs)'
         ELSE 'Loyal (7+ yrs)'
     END AS tenure_cohort,
-    credit_score,
+    creditscore AS credit_score,
     CASE
-        WHEN credit_score < 580 THEN 'Poor'
-        WHEN credit_score BETWEEN 580 AND 669 THEN 'Fair'
-        WHEN credit_score BETWEEN 670 AND 739 THEN 'Good'
+        WHEN creditscore < 580 THEN 'Poor'
+        WHEN creditscore BETWEEN 580 AND 669 THEN 'Fair'
+        WHEN creditscore BETWEEN 670 AND 739 THEN 'Good'
         ELSE 'Excellent'
     END AS credit_tier,
     ROUND(balance::numeric, 2) AS balance,
@@ -33,7 +37,7 @@ SELECT
     (balance = 0) AS is_zero_balance,
     num_of_products AS num_products,
     (num_of_products = 1) AS is_single_product_risk,
-    (has_cr_card = 1) AS has_credit_card,
+    (has_credit_card = 1) AS has_credit_card,
     (is_active_member = 1) AS is_active_member,
     CASE
         WHEN is_active_member = 0 AND balance > 100000 THEN 'High-Value Flight Risk'
@@ -42,11 +46,11 @@ SELECT
         WHEN is_active_member = 1 AND num_of_products = 2 THEN 'Core Retained Segment'
         ELSE 'Standard Monitor'
     END AS retention_segment,
-    exited AS is_churned
+    churn AS is_churned
 FROM customers;
 
 -- 2. Executive KPI summary view for Product & Marketing teams
-CREATE OR REPLACE VIEW vw_segment_churn_summary AS
+CREATE VIEW vw_segment_churn_summary AS
 SELECT
     geography,
     retention_segment,
